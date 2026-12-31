@@ -103,7 +103,7 @@ I deploy this project in three stages.
 
 1. Apply Terraform with `desired_count = 0` to create the AWS infrastructure and ECR repository without starting any tasks.
 2. Run the ECR push script to upload the existing Docker image from Docker Desktop.
-3. Change `desired_count` to 1 in `ecs.tf` and apply Terraform again to start the ECS task.
+3. Change variable desired_count = 0 in terraform.tfvars` and apply Terraform again to start the ECS task.
 
 This prevents ECS from trying to pull a container image before it has been uploaded to ECR.
 
@@ -166,7 +166,7 @@ terraform plan
 terraform apply
 ```
 
-Confirm that `desired_count = 0` in `ecs.tf`. Review the plan and approve the apply when prompted. This creates the AWS infrastructure, ECS service and ECR repository without starting any ECS tasks. Terraform creates the ECR repository, so pushing the image comes after this step.
+Confirm that `desired_count = 0` in terraform.tfvars. Review the plan and approve the apply when prompted. This creates the AWS infrastructure, ECS service and ECR repository without starting any ECS tasks. Terraform creates the ECR repository, so pushing the image comes after this step.
 
 ### 4. Push the Docker image to Amazon ECR
 
@@ -192,7 +192,7 @@ aws ecr describe-images --repository-name freedoom --region us-east-1
 
 ### 5. Start the ECS Fargate service
 
-After the image has been successfully uploaded to ECR, open `ecs.tf` and change the desired task count inside the ECS service resource from 0 to 1:
+After the image has been successfully uploaded to ECR, change the desired task count to 1 for variable desired_count in terraform.tfvars.
 
 ```hcl
 desired_count = 1
