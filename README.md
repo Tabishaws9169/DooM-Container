@@ -129,11 +129,8 @@ backend "s3" {
 
 Use a Terraform version that supports S3 lockfiles (1.10 or later) and grant access to the corresponding state and lock objects.
 
-For the manual deployment process, leave the following line inside `resource "aws_ecs_service" "freedoom"` in `ecs.tf`:
+For the manual deployment process, Change the value of variable desired_count = 1 from 0 after the first apply.
 
-```hcl
-desired_count = 0
-```
 
 I recommend adding the listener dependency inside the ECS service resource so ECS is created after the target group is associated with the ALB listener:
 
@@ -210,17 +207,12 @@ terraform apply
 
 The ECS service should start one Fargate task using 0.25 vCPU and 512 MiB of memory. The task will pull the image from ECR and register its IP address with the ALB target group.
 
-Keep `desired_count = 1` in the configuration while the application should remain running. To stop the task without destroying the infrastructure, change the count back to 0 and apply again.
-
 ### Optional automated deployment
 
 The manual steps above are my usual deployment process. The repository also includes `depoly.sh`, an optional Bash script intended to automate the same three stages.
 
-Before using this script, replace the literal task count in the ECS service resource with:
-
-```hcl
-desired_count = var.desired_count
-```
+Before using this script, ensure the value of desire_count in terraform.tfvars = 1.
+After that, you can save the terraform.tfvars file and run the pipeline again which which start the project.
 
 The script passes `-var="desired_count=0"` for the first apply and `-var="desired_count=1"` for the second. These arguments only control the service when `ecs.tf` references the variable. With the manual hardcoded count, the script cannot start the ECS task as intended.
 
